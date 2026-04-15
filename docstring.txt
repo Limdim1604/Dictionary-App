@@ -1,0 +1,943 @@
+════════════════════════════════════════════════════════════
+  RADIX-TRIE DICTIONARY — EXTRACTED DOCSTRINGS
+  Generated: 2026-04-15T04:59:46.527Z
+════════════════════════════════════════════════════════════
+
+────────────────────────────────────────────────────────────
+  File: forge.config.js
+  Docstrings found: 1
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file forge.config.js
+ * @description Electron Forge configuration for packaging and building
+ * the Radix-Trie Dictionary application into distributable formats.
+ *
+ * This configuration defines:
+ * - packagerConfig: Options for electron-packager (app name, icon, etc.)
+ * - makers: Build targets (Squirrel for Windows .exe, ZIP for portable)
+ */
+
+
+────────────────────────────────────────────────────────────
+  File: generate-docs.js
+  Docstrings found: 4
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file generate-docs.js
+ * @description Script that reads all JavaScript source files, extracts JSDoc-style
+ * docstrings (/** ... *​/ blocks), and outputs them into a single docstring.txt file.
+ *
+ * Usage: node generate-docs.js
+ *
+ * How it works:
+ * 1. Recursively scans src/ directory for all .js files
+ * 2. For each file, uses regex to find all /** ... *​/ comment blocks
+ * 3. Captures the line number and content of each docstring
+ * 4. Groups results by file and writes to docstring.txt with headers
+ *
+ * Output format:
+ *   ══════════════════════════════════
+ *   File: src/core/radix-trie.js
+ *   ══════════════════════════════════
+ *   [Line 1] /** @file radix-trie.js ... *​/
+ *   [Line 42] /** Creates a new ... *​/
+ *   ...
+ */
+
+[Line 26]
+/**
+ * Recursively collects all .js file paths within a directory.
+ * @param {string} dirPath - The directory to scan.
+ * @param {Array<string>} [fileList=[]] - Accumulator for discovered file paths.
+ * @returns {Array<string>} Array of absolute file paths to .js files.
+ */
+
+[Line 47]
+/**
+ * Extracts all JSDoc-style comment blocks from a file's content.
+ * Matches patterns starting with /** and ending with *​/.
+ *
+ * @param {string} content - The full file content as a string.
+ * @returns {Array<{line: number, text: string}>} Array of docstrings with line numbers.
+ */
+
+[Line 94]
+/**
+ * Main function: scans source files, extracts docstrings, and writes docstring.txt.
+ */
+
+
+────────────────────────────────────────────────────────────
+  File: src/core/dictionary.js
+  Docstrings found: 13
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file dictionary.js
+ * @description Dictionary store that maps English words to their meanings/definitions.
+ *
+ * This module serves as the persistence layer for the dictionary application.
+ * It loads and saves dictionary data from/to a JSON file, and coordinates
+ * with the RadixTrie index for efficient lookups.
+ *
+ * Data flow:
+ *   dictionary.json → Dictionary.load() → in-memory Map + RadixTrie index
+ *   User operation → Dictionary method → updates Map + RadixTrie → save to JSON
+ */
+
+[Line 18]
+/**
+ * Manages the English dictionary data and its RadixTrie index.
+ * Provides methods to add, delete, search words and persist changes to disk.
+ */
+
+[Line 23]
+  /**
+   * Creates a new Dictionary instance.
+   * @param {string} dataFilePath - Absolute path to the dictionary JSON file.
+   */
+
+[Line 28]
+    /** @type {string} Path to the persistent JSON file */
+
+[Line 31]
+    /** @type {RadixTrie} The radix trie index for fast prefix-based lookups */
+
+[Line 34]
+    /** @type {Map<string, string>} In-memory map of lowercase word → meaning */
+
+[Line 38]
+  /**
+   * Loads dictionary data from the JSON file and builds the trie index.
+   * If the file doesn't exist, starts with an empty dictionary.
+   *
+   * The JSON file format is a simple object: { "word": "meaning", ... }
+   *
+   * @returns {void}
+   */
+
+[Line 66]
+  /**
+   * Saves the current dictionary data to the JSON file.
+   * Converts the in-memory Map to a plain object and writes as formatted JSON.
+   *
+   * @returns {void}
+   */
+
+[Line 88]
+  /**
+   * Adds a new word to the dictionary and updates the trie index.
+   * Returns the trie state before and after the operation plus animation steps.
+   *
+   * @param {string} word - The word to add.
+   * @param {string} meaning - The definition of the word.
+   * @returns {Object} Operation result with { treeBefore, treeAfter, steps, success, message }.
+   */
+
+[Line 117]
+  /**
+   * Deletes a word from the dictionary and updates the trie index.
+   * Returns the trie state before and after the operation plus animation steps.
+   *
+   * @param {string} word - The word to delete.
+   * @returns {Object} Operation result with { treeBefore, treeAfter, steps, success, message }.
+   */
+
+[Line 155]
+  /**
+   * Searches for a word in the dictionary using the trie index.
+   * Returns the trie state and animation steps for the search traversal.
+   *
+   * @param {string} word - The word to search for.
+   * @returns {Object} Search result with { treeData, steps, found, word, meaning, message }.
+   */
+
+[Line 179]
+  /**
+   * Returns the current trie structure as JSON for visualization.
+   * @returns {Object} Hierarchical JSON of the trie.
+   */
+
+[Line 187]
+  /**
+   * Returns all words in the dictionary, sorted alphabetically.
+   * @returns {Array<{word: string, meaning: string}>} Sorted array of word-meaning pairs.
+   */
+
+
+────────────────────────────────────────────────────────────
+  File: src/core/radix-trie.js
+  Docstrings found: 23
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file radix-trie.js
+ * @description Implementation of a Radix Trie (compressed trie / Patricia trie)
+ * data structure used as an index for an English dictionary.
+ *
+ * A Radix Trie optimizes a standard trie by collapsing chains of single-child
+ * nodes into individual edges labeled with substrings. This reduces memory
+ * usage while maintaining O(k) time complexity for all operations, where k
+ * is the length of the key string.
+ *
+ * Key invariant: Every internal node (except root) must have at least 2 children.
+ * When this invariant is violated after a deletion, nodes are merged.
+ *
+ * Every mutating operation (insert, delete) and search returns a detailed
+ * step-by-step operation log so the UI can animate the traversal path,
+ * splits, and merges visually.
+ */
+
+[Line 19]
+/**
+ * Represents a single node in the Radix Trie.
+ * Each node can have multiple children connected via labeled edges.
+ * Leaf nodes or marked internal nodes represent complete dictionary words.
+ */
+
+[Line 25]
+  /**
+   * Creates a new RadixTrieNode.
+   * @param {string} id - Unique identifier for this node (used for visualization/animation tracking).
+   */
+
+[Line 30]
+    /** @type {string} Unique identifier for animation tracking */
+
+[Line 33]
+    /**
+     * @type {Map<string, RadixTrieNode>}
+     * Children map where key = edge label string, value = child node.
+     * In a radix trie, edge labels can be multi-character strings.
+     */
+
+[Line 40]
+    /** @type {boolean} Whether this node marks the end of a complete word */
+
+[Line 43]
+    /** @type {string|null} The complete word stored at this node (if isEndOfWord is true) */
+
+[Line 46]
+    /** @type {string|null} The definition/meaning of the word */
+
+[Line 51]
+/**
+ * Radix Trie data structure for indexing English dictionary words.
+ *
+ * Supports insert, delete, and search operations. Each operation returns
+ * a detailed array of "steps" describing the traversal path and structural
+ * changes, enabling the UI to animate the process step by step.
+ *
+ * Step types emitted:
+ * - "visit"       : A node is being visited during traversal
+ * - "compare"     : An edge label is being compared with the search key
+ * - "split"       : An edge is being split into two (during insertion)
+ * - "create-leaf" : A new leaf node is created
+ * - "mark-word"   : A node is marked as end-of-word
+ * - "delete-mark" : A node's end-of-word flag is removed
+ * - "remove"      : A leaf node is pruned from the tree
+ * - "merge"       : Two edges are merged after deletion (compression)
+ * - "found"       : Search found the target word
+ * - "not-found"   : Search did not find the target word
+ * - "complete"    : Operation completed
+ */
+
+[Line 72]
+  /**
+   * Creates a new, empty Radix Trie with only a root node.
+   */
+
+[Line 76]
+    /** @type {number} Counter for generating unique node IDs */
+
+[Line 79]
+    /** @type {RadixTrieNode} The root node of the trie */
+
+[Line 83]
+  /**
+   * Creates a new node with an auto-incremented unique ID.
+   * @returns {RadixTrieNode} A fresh node instance.
+   * @private
+   */
+
+[Line 92]
+  /**
+   * Computes the longest common prefix between two strings.
+   * @param {string} a - First string.
+   * @param {string} b - Second string.
+   * @returns {string} The longest common prefix.
+   * @private
+   */
+
+[Line 105]
+  /**
+   * Inserts a word with its meaning into the Radix Trie.
+   *
+   * Algorithm:
+   * 1. Start at root, compare remaining key with each child's edge label.
+   * 2. If no matching edge: create a new leaf with the remaining key.
+   * 3. If edge fully matches: descend into child and repeat.
+   * 4. If edge partially matches: split the edge at the divergence point,
+   *    creating an intermediate node with two children.
+   *
+   * @param {string} word - The English word to insert.
+   * @param {string} meaning - The definition of the word.
+   * @returns {Array<Object>} Array of animation steps describing the operation.
+   */
+
+[Line 228]
+  /**
+   * Searches for a word in the Radix Trie.
+   *
+   * Algorithm:
+   * 1. Start at root, match remaining key against child edge labels.
+   * 2. If full edge match: descend and continue.
+   * 3. If partial or no match: word not found.
+   * 4. If remaining is empty and current node is end-of-word: found.
+   *
+   * @param {string} word - The word to search for.
+   * @returns {Object} Result with { steps, found, word, meaning }.
+   */
+
+[Line 284]
+  /**
+   * Deletes a word from the Radix Trie.
+   *
+   * Algorithm:
+   * 1. Traverse to find the node marked as end-of-word.
+   * 2. Unmark the end-of-word flag.
+   * 3. If the node is now a childless leaf: prune it from parent.
+   * 4. After pruning, if parent has only one remaining child and is not
+   *    a word-node: merge parent with its child (compress edges).
+   * 5. If current node has exactly one child and is no longer a word:
+   *    merge with its child.
+   *
+   * @param {string} word - The word to delete.
+   * @returns {Object} Result with { steps, success, word }.
+   */
+
+[Line 302]
+    /** @type {Array<{node: RadixTrieNode, edgeLabel: string|null, parent: RadixTrieNode|null}>} */
+
+[Line 367]
+  /**
+   * Merges a node with its single child to maintain the radix trie
+   * compression invariant (no single-child internal nodes that aren't words).
+   *
+   * @param {RadixTrieNode} node - The node to merge (must have exactly 1 child).
+   * @param {Array<Object>} path - The traversal path from root to the deleted node.
+   * @param {Array<Object>} steps - The animation steps array to append to.
+   * @private
+   */
+
+[Line 406]
+  /**
+   * Converts the entire trie to a hierarchical JSON structure
+   * suitable for D3.js tree layout rendering.
+   *
+   * Output format per node:
+   * {
+   *   id: string,         // unique node ID
+   *   edgeLabel: string,   // label on the incoming edge (empty for root)
+   *   isWord: boolean,     // whether this node marks a complete word
+   *   word: string,        // the complete word (if isWord)
+   *   meaning: string,     // the definition (if isWord)
+   *   children: Array      // child nodes
+   * }
+   *
+   * @returns {Object} Hierarchical JSON representation of the trie.
+   */
+
+[Line 423]
+    /**
+     * Recursively serializes a node and its subtree.
+     * @param {RadixTrieNode} node - Current node to serialize.
+     * @param {string} edgeLabel - The edge label connecting parent to this node.
+     * @returns {Object} Serialized node with children.
+     */
+
+[Line 447]
+  /**
+   * Returns all words currently stored in the trie, sorted alphabetically.
+   * @returns {Array<{word: string, meaning: string}>} Array of word-meaning pairs.
+   */
+
+[Line 453]
+    /**
+     * DFS traversal to collect all words.
+     * @param {RadixTrieNode} node - Current node.
+     */
+
+
+────────────────────────────────────────────────────────────
+  File: src/main.js
+  Docstrings found: 7
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file main.js
+ * @description Electron Main Process entry point for the Radix-Trie Dictionary app.
+ *
+ * Responsibilities:
+ * - Creates and manages the main BrowserWindow with a dark-themed frame.
+ * - Registers IPC (Inter-Process Communication) handlers so the renderer
+ *   can perform dictionary operations (add, delete, search) securely.
+ * - Loads the dictionary data on startup from a JSON file.
+ * - Ensures proper application lifecycle management (single window, quit on close).
+ *
+ * Security: contextIsolation is enabled and nodeIntegration is disabled.
+ * The renderer communicates with this process only through the preload bridge.
+ */
+
+[Line 21]
+/**
+ * Path to the dictionary data file.
+ * Uses the app's user data directory for persistence across sessions.
+ * On first run, copies the bundled default dictionary if none exists.
+ * @type {string}
+ */
+
+[Line 29]
+/**
+ * The Dictionary instance managing words and the RadixTrie index.
+ * @type {Dictionary}
+ */
+
+[Line 35]
+/**
+ * The main application window.
+ * @type {BrowserWindow}
+ */
+
+[Line 41]
+/**
+ * Initializes the dictionary, copying default data if no user data exists.
+ * @returns {void}
+ */
+
+[Line 60]
+/**
+ * Creates the main application window with dark theme and security settings.
+ * Loads the renderer HTML file and configures window properties.
+ * @returns {void}
+ */
+
+[Line 85]
+/**
+ * Registers all IPC handlers for communication between the renderer
+ * and the main process. Each handler delegates to the Dictionary instance.
+ *
+ * Channels:
+ * - 'dict:add'       — Adds a word with its meaning
+ * - 'dict:delete'    — Deletes a word
+ * - 'dict:search'    — Searches for a word
+ * - 'dict:getTree'   — Returns the current trie structure
+ * - 'dict:getWords'  — Returns all stored words
+ * - 'dict:reset'     — Resets to default dictionary
+ *
+ * @returns {void}
+ */
+
+
+────────────────────────────────────────────────────────────
+  File: src/preload.js
+  Docstrings found: 7
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file preload.js
+ * @description Preload script that creates a secure bridge between the Electron
+ * main process and the renderer process using contextBridge.
+ *
+ * This script exposes a limited, safe API to the renderer via `window.api`.
+ * The renderer CANNOT access Node.js APIs directly; it can only call the
+ * methods exposed here, which internally use ipcRenderer.invoke() to send
+ * requests to the main process.
+ *
+ * Exposed API:
+ * - addWord(word, meaning)  — Inserts a word into the dictionary
+ * - deleteWord(word)        — Removes a word from the dictionary
+ * - searchWord(word)        — Searches for a word's meaning
+ * - getTree()               — Gets the current trie structure for visualization
+ * - getWords()              — Gets all stored words
+ * - resetDictionary()       — Resets to the default dictionary
+ */
+
+[Line 23]
+  /**
+   * Adds a word with its meaning to the dictionary.
+   * @param {string} word - The English word to add.
+   * @param {string} meaning - The definition of the word.
+   * @returns {Promise<Object>} Result with treeBefore, treeAfter, steps, success, message.
+   */
+
+[Line 31]
+  /**
+   * Deletes a word from the dictionary.
+   * @param {string} word - The word to delete.
+   * @returns {Promise<Object>} Result with treeBefore, treeAfter, steps, success, message.
+   */
+
+[Line 38]
+  /**
+   * Searches for a word in the dictionary.
+   * @param {string} word - The word to search for.
+   * @returns {Promise<Object>} Result with treeData, steps, found, word, meaning, message.
+   */
+
+[Line 45]
+  /**
+   * Gets the current trie structure as hierarchical JSON.
+   * @returns {Promise<Object>} The trie in JSON format for D3.js rendering.
+   */
+
+[Line 51]
+  /**
+   * Gets all words stored in the dictionary.
+   * @returns {Promise<Array<{word: string, meaning: string}>>} Sorted word-meaning pairs.
+   */
+
+[Line 57]
+  /**
+   * Resets the dictionary to its default (bundled) state.
+   * @returns {Promise<Object>} The trie JSON after reset.
+   */
+
+
+────────────────────────────────────────────────────────────
+  File: src/renderer/animation.js
+  Docstrings found: 17
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file animation.js
+ * @description Animation pipeline that replays Radix Trie operation steps
+ * as visual animations on the tree visualization.
+ *
+ * The pipeline processes an array of "steps" returned by the RadixTrie operations
+ * (insert, delete, search) and translates each step into visual effects:
+ *
+ * - visit:       Highlights a node in blue during traversal
+ * - compare:     Briefly flashes a node in amber during edge comparison
+ * - split:       Transitions to new tree state with amber highlights on split point
+ * - merge:       Transitions to new tree state with amber highlights on merge point
+ * - create-leaf: Transitions to new tree state, highlights new node in green
+ * - remove:      Transitions to new tree state, highlights removed area in red
+ * - found:       Pulses the found node in green
+ * - not-found:   Flashes the last visited node in red
+ * - mark-word:   Highlights newly marked word node in green
+ * - delete-mark: Highlights unmarked node in red
+ * - complete:    Operation finished
+ *
+ * Animation timing is controlled by a speed multiplier (0.5×–3×).
+ * The pipeline supports cancellation for interrupting ongoing animations.
+ */
+
+[Line 25]
+/**
+ * AnimationPipeline manages the sequential playback of operation steps
+ * as visual animations on the TreeVisualizer.
+ */
+
+[Line 30]
+  /**
+   * Creates a new AnimationPipeline.
+   * @param {TreeVisualizer} visualizer - The tree visualizer instance to animate.
+   * @param {number} [speed=1] - Animation speed multiplier (higher = faster).
+   */
+
+[Line 36]
+    /** @type {TreeVisualizer} Reference to the tree visualizer */
+
+[Line 39]
+    /** @type {number} Speed multiplier (0.5, 1, 2, 3) */
+
+[Line 42]
+    /** @type {boolean} Whether an animation is currently playing */
+
+[Line 45]
+    /** @type {boolean} Whether the current animation has been cancelled */
+
+[Line 48]
+    /** @type {string|null} ID of the last visited node during animation */
+
+[Line 52]
+  /**
+   * Sets the animation speed multiplier.
+   * @param {number} speed - New speed (0.5, 1, 2, or 3).
+   */
+
+[Line 60]
+  /**
+   * Returns whether an animation is currently playing.
+   * @returns {boolean} True if playing.
+   */
+
+[Line 68]
+  /**
+   * Cancels the current animation if one is playing.
+   * The animation will stop at the next step boundary.
+   */
+
+[Line 76]
+  /**
+   * Returns a promise that resolves after the specified duration,
+   * adjusted by the current speed multiplier.
+   *
+   * @param {number} ms - Base duration in milliseconds.
+   * @returns {Promise<void>} Resolves after the adjusted delay.
+   * @private
+   */
+
+[Line 88]
+  /**
+   * Plays the full animation sequence for an Add or Delete operation.
+   *
+   * Workflow:
+   * 1. Render the "before" tree state
+   * 2. Play traversal steps (visit, compare) with blue highlights
+   * 3. On structural change (split/merge/create/remove), transition to "after" state
+   * 4. Highlight the result (success/failure)
+   * 5. Clear all highlights after completion
+   *
+   * @param {Array<Object>} steps - Array of operation steps from the RadixTrie.
+   * @param {Object} treeBefore - Trie JSON before the operation.
+   * @param {Object} treeAfter - Trie JSON after the operation.
+   * @param {Function} [onStep] - Optional callback invoked for each step (for logging).
+   * @returns {Promise<void>} Resolves when animation completes or is cancelled.
+   */
+
+[Line 218]
+  /**
+   * Plays the animation sequence for a Search operation.
+   * Similar to insert/delete but without structural changes.
+   *
+   * @param {Array<Object>} steps - Array of search steps from the RadixTrie.
+   * @param {Object} treeData - Current trie JSON (no before/after needed).
+   * @param {Function} [onStep] - Optional callback invoked for each step.
+   * @returns {Promise<void>} Resolves when animation completes.
+   */
+
+[Line 275]
+  /**
+   * Animates visiting a node: highlights it in blue and draws
+   * the edge from the previously visited node.
+   *
+   * @param {Object} step - The visit step object { type, nodeId, label }.
+   * @private
+   */
+
+[Line 291]
+  /**
+   * Animates comparing an edge label: briefly highlights the target node in amber.
+   *
+   * @param {Object} step - The compare step object { type, nodeId, edgeLabel, prefix }.
+   * @private
+   */
+
+[Line 303]
+  /**
+   * Animates a structural change (split/merge/create/remove) by
+   * transitioning to the new tree state and highlighting the affected node.
+   *
+   * @param {Object} treeAfter - The trie JSON after the structural change.
+   * @param {string|null} highlightNodeId - Node to highlight after transition (if any).
+   * @param {string|null} colorClass - Highlight color class ('amber', 'green', etc.).
+   * @private
+   */
+
+
+────────────────────────────────────────────────────────────
+  File: src/renderer/renderer.js
+  Docstrings found: 15
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file renderer.js
+ * @description Main renderer entry point that orchestrates UI interactions,
+ * connects the control panel to the Dictionary API, and drives the
+ * TreeVisualizer and AnimationPipeline.
+ *
+ * This script:
+ * 1. Initializes the TreeVisualizer and AnimationPipeline on DOM load
+ * 2. Loads the initial trie state from the main process
+ * 3. Handles Add/Delete/Search button clicks
+ * 4. Sends operations to the main process via window.api (preload bridge)
+ * 5. Receives operation results (steps + tree states) and plays animations
+ * 6. Updates the operation log and result display
+ * 7. Manages speed control and reset functionality
+ */
+
+[Line 17]
+/**
+ * Main application controller. Immediately invoked on DOM load.
+ */
+
+[Line 39]
+  /**
+   * Updates the word count display.
+   * @returns {Promise<void>}
+   */
+
+[Line 52]
+  /**
+   * Appends a log entry to the operation log panel.
+   * @param {string} text - The log message.
+   * @param {string} [cssClass='log-info'] - CSS class for styling the entry.
+   */
+
+[Line 69]
+  /**
+   * Converts an operation step to a human-readable log message.
+   * @param {Object} step - The operation step object.
+   * @returns {{text: string, cssClass: string}} Log text and CSS class.
+   */
+
+[Line 103]
+  /**
+   * Displays a result in the result section.
+   * @param {string} html - The HTML content for the result.
+   * @param {boolean} success - Whether this is a success or error result.
+   */
+
+[Line 114]
+  /**
+   * Disables/enables all operation buttons.
+   * @param {boolean} disabled - Whether to disable the buttons.
+   */
+
+[Line 140]
+  /**
+   * ADD button handler.
+   * Validates input, sends add request, and plays insertion animation.
+   */
+
+[Line 187]
+  /**
+   * DELETE button handler.
+   * Validates input, sends delete request, and plays deletion animation.
+   */
+
+[Line 224]
+  /**
+   * SEARCH button handler.
+   * Validates input, sends search request, and plays traversal animation.
+   */
+
+[Line 267]
+  /**
+   * RESET button handler.
+   * Resets the dictionary to its default state and re-renders the tree.
+   */
+
+[Line 292]
+  /**
+   * FIT TO VIEW button handler.
+   * Re-centers and fits the tree within the viewport.
+   */
+
+[Line 300]
+  /**
+   * SPEED CONTROL handlers.
+   * Updates the animation speed and toggles the active button style.
+   */
+
+[Line 314]
+  /**
+   * KEYBOARD shortcut: Enter key triggers Search if word input is focused.
+   */
+
+[Line 328]
+  /**
+   * KEYBOARD shortcut: Ctrl+Enter in meaning field triggers Add.
+   */
+
+
+────────────────────────────────────────────────────────────
+  File: src/renderer/tree-visualizer.js
+  Docstrings found: 29
+────────────────────────────────────────────────────────────
+
+[Line 1]
+/**
+ * @file tree-visualizer.js
+ * @description D3.js-based tree visualization for the Radix Trie.
+ *
+ * Renders the trie as an SVG tree diagram with:
+ * - Rounded rectangle nodes showing edge labels
+ * - Links between parent/child with edge label text
+ * - Word nodes distinguished by purple accent + star badge
+ * - Pan and zoom support via d3.zoom
+ * - Smooth D3 transitions for enter/update/exit (node add/move/remove)
+ * - Methods to highlight nodes and edges for animation playback
+ *
+ * The visualizer converts the trie's JSON hierarchy (from RadixTrie.toJSON())
+ * into a D3 tree layout, then renders/updates the SVG using the general
+ * update pattern (data join with enter, update, exit selections).
+ */
+
+[Line 18]
+/**
+ * TreeVisualizer class — manages SVG rendering of the Radix Trie.
+ */
+
+[Line 22]
+  /**
+   * Creates a new TreeVisualizer and initializes the SVG canvas.
+   * @param {string} containerId - The DOM ID of the container element.
+   */
+
+[Line 27]
+    /** @type {string} Container element ID */
+
+[Line 30]
+    /** @type {d3.Selection} The SVG element */
+
+[Line 33]
+    /** @type {d3.Selection} The main group element (for pan/zoom transforms) */
+
+[Line 36]
+    /** @type {d3.ZoomBehavior} D3 zoom behavior instance */
+
+[Line 39]
+    /** @type {d3.TreeLayout} D3 tree layout generator */
+
+[Line 42]
+    /** @type {Object|null} Current tree data as D3 hierarchy */
+
+[Line 45]
+    /** @type {number} Horizontal spacing between nodes (pixels) */
+
+[Line 48]
+    /** @type {number} Vertical spacing between levels (pixels) */
+
+[Line 51]
+    /** @type {number} Node rectangle width */
+
+[Line 54]
+    /** @type {number} Node rectangle height */
+
+[Line 57]
+    /** @type {Object} Tooltip DOM element */
+
+[Line 60]
+    /** @type {Map<string, {x: number, y: number}>} Cached node positions by ID */
+
+[Line 66]
+  /**
+   * Initializes the SVG canvas, zoom behavior, and tooltip element.
+   * @private
+   */
+
+[Line 106]
+  /**
+   * Renders or updates the tree visualization with the given trie data.
+   * Uses D3's general update pattern for smooth enter/update/exit transitions.
+   *
+   * @param {Object} treeData - Hierarchical JSON from RadixTrie.toJSON().
+   * @param {number} [transitionDuration=600] - Duration of transition animations in ms.
+   */
+
+[Line 155]
+  /**
+   * Renders/updates the link lines between nodes.
+   * @param {d3.HierarchyNode} root - The D3 hierarchy root.
+   * @param {d3.Transition} t - The D3 transition to use.
+   * @private
+   */
+
+[Line 188]
+  /**
+   * Generates a smooth curved path between two nodes.
+   * @param {Object} source - Source node with {x, y}.
+   * @param {Object} target - Target node with {x, y}.
+   * @returns {string} SVG path data string.
+   * @private
+   */
+
+[Line 203]
+  /**
+   * Renders/updates the edge label text along links.
+   * @param {d3.HierarchyNode} root - The D3 hierarchy root.
+   * @param {d3.Transition} t - The D3 transition to use.
+   * @private
+   */
+
+[Line 240]
+  /**
+   * Renders/updates the tree nodes (rectangles + labels).
+   * @param {d3.HierarchyNode} root - The D3 hierarchy root.
+   * @param {d3.Transition} t - The D3 transition to use.
+   * @private
+   */
+
+[Line 349]
+  /**
+   * Computes the width of a node's rectangle based on its label length.
+   * @param {d3.HierarchyNode} d - The D3 hierarchy node.
+   * @returns {number} Width in pixels.
+   * @private
+   */
+
+[Line 360]
+  /**
+   * Shows a tooltip with word information when hovering a word node.
+   * @param {MouseEvent} event - The mouse event.
+   * @param {d3.HierarchyNode} d - The hovered node data.
+   * @private
+   */
+
+[Line 376]
+  /**
+   * Moves the tooltip to follow the mouse cursor.
+   * @param {MouseEvent} event - The mouse event.
+   * @private
+   */
+
+[Line 386]
+  /**
+   * Hides the tooltip.
+   * @private
+   */
+
+[Line 398]
+  /**
+   * Adds a highlight class to a specific node by its ID.
+   * @param {string} nodeId - The unique node ID.
+   * @param {string} colorClass - One of 'blue', 'green', 'red', 'amber'.
+   */
+
+[Line 413]
+  /**
+   * Highlights the edge (link) between two nodes.
+   * @param {string} sourceId - Parent node ID.
+   * @param {string} targetId - Child node ID.
+   * @param {string} colorClass - One of 'blue', 'green', 'red', 'amber'.
+   */
+
+[Line 433]
+  /**
+   * Removes all highlight classes from all nodes and edges.
+   */
+
+[Line 455]
+  /**
+   * Centers and fits the tree visualization within the SVG viewport.
+   * Computes the bounding box of all nodes and applies a zoom transform.
+   */
+
+
+════════════════════════════════════════════════════════════
+  Total files scanned: 9
+  Total docstrings extracted: 116
+════════════════════════════════════════════════════════════

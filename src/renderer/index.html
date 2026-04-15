@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!--
+  @file index.html
+  @description Main HTML shell for the Radix-Trie Dictionary application.
+  
+  Layout structure:
+  ┌──────────────────────────────────────────────────────────┐
+  │  Header: App title + speed controls                      │
+  ├─────────────┬────────────────────────────────────────────┤
+  │ Left Panel  │  Tree Visualization Area                   │
+  │ (Controls)  │  (SVG canvas with pan/zoom)                │
+  │             │                                            │
+  │ Word input  │         [D3.js Radix Trie]                 │
+  │ Meaning     │                                            │
+  │ Buttons     │                                            │
+  │             │                                            │
+  │ Log area    │                                            │
+  └─────────────┴────────────────────────────────────────────┘
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Radix-Trie English Dictionary - Data Structure Visualization">
+  <title>Radix-Trie Dictionary</title>
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header id="app-header">
+    <div class="header-left">
+      <h1 id="app-title">
+        <span class="title-icon">◈</span>
+        Radix-Trie Dictionary
+      </h1>
+      <span class="header-subtitle">Data Structure Visualization</span>
+    </div>
+    <div class="header-right">
+      <div class="speed-control" id="speed-control">
+        <label>Animation Speed</label>
+        <div class="speed-buttons">
+          <button class="speed-btn" data-speed="0.5">0.5×</button>
+          <button class="speed-btn active" data-speed="1">1×</button>
+          <button class="speed-btn" data-speed="2">2×</button>
+          <button class="speed-btn" data-speed="3">3×</button>
+        </div>
+      </div>
+      <button class="icon-btn" id="btn-reset" title="Reset to default dictionary">↺ Reset</button>
+      <button class="icon-btn" id="btn-fit" title="Fit tree to view">⊞ Fit</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+  <main id="app-main">
+    <!-- ─── LEFT PANEL (Controls) ─── -->
+    <aside id="control-panel">
+      <!-- Input Section -->
+      <section class="panel-section">
+        <h2 class="section-title">Control Panel</h2>
+
+        <div class="input-group">
+          <label for="input-word">Word</label>
+          <input type="text" id="input-word" placeholder="Enter a word..." autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="input-group">
+          <label for="input-meaning">Meaning</label>
+          <textarea id="input-meaning" placeholder="Enter definition..." rows="3"></textarea>
+        </div>
+
+        <div class="button-group">
+          <button class="btn btn-add" id="btn-add">
+            <span class="btn-icon">＋</span> Add
+          </button>
+          <button class="btn btn-delete" id="btn-delete">
+            <span class="btn-icon">✕</span> Delete
+          </button>
+          <button class="btn btn-search" id="btn-search">
+            <span class="btn-icon">⌕</span> Search
+          </button>
+        </div>
+      </section>
+
+      <!-- Result Section -->
+      <section class="panel-section" id="result-section" style="display:none;">
+        <h2 class="section-title">Result</h2>
+        <div id="result-content" class="result-box"></div>
+      </section>
+
+      <!-- Legend Section -->
+      <section class="panel-section">
+        <h2 class="section-title">Color Legend</h2>
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#3b82f6"></span>
+            <span>Traversal Path</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#10b981"></span>
+            <span>Found / Added</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#f43f5e"></span>
+            <span>Not Found / Deleted</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#f59e0b"></span>
+            <span>Split / Merge</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#a78bfa"></span>
+            <span>Word Node (★)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#475569"></span>
+            <span>Internal Node</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Operation Log -->
+      <section class="panel-section log-section">
+        <h2 class="section-title">Operation Log</h2>
+        <div id="operation-log" class="operation-log"></div>
+      </section>
+
+      <!-- Word Count -->
+      <div class="word-count" id="word-count">Words: 0</div>
+    </aside>
+
+    <!-- ─── TREE VISUALIZATION AREA ─── -->
+    <section id="tree-container">
+      <div id="tree-svg-wrapper">
+        <!-- D3.js SVG will be injected here -->
+      </div>
+      <div id="tree-empty-state" class="empty-state">
+        <div class="empty-icon">🌲</div>
+        <p>The Radix-Trie is empty</p>
+        <p class="empty-hint">Add some words to see the tree visualization</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════ SCRIPTS ═══════════════ -->
+  <script src="../../node_modules/d3/dist/d3.min.js"></script>
+  <script src="./tree-visualizer.js"></script>
+  <script src="./animation.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>
